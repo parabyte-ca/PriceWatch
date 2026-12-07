@@ -40,6 +40,8 @@ COPY VERSION ./pricewatch/VERSION
 COPY --from=frontend /src/dist ./static
 USER 568:568
 EXPOSE 8086
+# Cheap and bounded: no site packages (-S), a 3 s request timeout inside the 5 s check timeout.
+# docker-compose.yml runs with init: true so these short-lived checks are reaped, not left as zombies.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request,os,sys; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PRICEWATCH_PORT\",\"8086\")}/healthz', timeout=4); sys.exit(0)"
+  CMD python -I -S -c "import urllib.request,os,sys; urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('PRICEWATCH_PORT','8086'), timeout=3); sys.exit(0)"
 CMD ["sh", "-c", "exec uvicorn pricewatch.main:app --host 0.0.0.0 --port ${PRICEWATCH_PORT:-8086} --proxy-headers --forwarded-allow-ips='*' --no-access-log"]
