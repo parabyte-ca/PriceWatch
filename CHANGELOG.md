@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.6.2] - 2026-12-07
+### Fixed
+- Zombie processes piled up in the container (about 4,100 on TrueNAS): uvicorn ran as PID 1 and never reaped the exited health-check processes. The container now runs with an init process (`init: true` in docker-compose.yml), and the health check is cheaper and bounded (Python started without site packages, a 3-second request timeout inside the 5-second check timeout). Takes effect after the update recreates the container
+
 ## [1.6.1] - 2026-11-18
 ### Changed
 - The Ask PriceWatch tray slides open and closed like Ask NetWatch (300 ms, none with reduced motion). A tap outside it or Esc closes it, the conversation and your unsent question are kept, and the question box is ready to type on open

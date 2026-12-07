@@ -10,6 +10,8 @@ services:
         VERSION: ${PRICEWATCH_VERSION:-0.0.0}
     container_name: pricewatch
     restart: unless-stopped
+    # a real PID 1 (docker's tini) reaps exited health-check processes; uvicorn as PID 1 left them as zombies
+    init: true
     env_file: ${PRICEWATCH_ENV_FILE:-.env}
     environment:
       PRICEWATCH_DATA_DIR: /data
